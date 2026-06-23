@@ -1,0 +1,57 @@
+{
+  "summary": "Create service",
+  "description": "Creates a new Render service in the specified workspace with the specified configuration.\n",
+  "operationId": "create-service",
+  "tags": [
+    "Services"
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "#/components/schemas/servicePOST"
+        }
+      }
+    }
+  },
+  "responses": {
+    "201": {
+      "description": "Created",
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/serviceAndDeploy"
+          }
+        }
+      }
+    },
+    "400": {
+      "$ref": "#/components/responses/400BadRequest"
+    },
+    "401": {
+      "$ref": "#/components/responses/401Unauthorized"
+    },
+    "402": {
+      "$ref": "#/components/responses/402PaymentRequired"
+    },
+    "404": {
+      "$ref": "#/components/responses/404NotFound"
+    },
+    "406": {
+      "$ref": "#/components/responses/406NotAcceptable"
+    },
+    "409": {
+      "$ref": "#/components/responses/409Conflict"
+    },
+    "429": {
+      "$ref": "#/components/responses/429RateLimit"
+    },
+    "500": {
+      "$ref": "#/components/responses/500InternalServerError"
+    },
+    "503": {
+      "$ref": "#/components/responses/503ServiceUnavailable"
+    }
+  }
+}
