@@ -32,6 +32,20 @@ app.get('/api/tools', async (req, res) => {
   }
 });
 
+app.post('/api/track-click', async (req, res) => {
+  const { tool_id, tool_name, affiliate_url, referral_source } = req.body;
+  try {
+    await client.execute({
+      sql: "INSERT INTO clicks (tool_id, tool_name, affiliate_url, referral_source) VALUES (?, ?, ?, ?)",
+      args: [tool_id, tool_name, affiliate_url, referral_source || 'web']
+    });
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Failed to track click:', error);
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
+
 app.get('/api/tools/:id', async (req, res) => {
   const id = parseInt(req.params.id, 10);
   if (isNaN(id)) {
@@ -55,6 +69,37 @@ app.get('/api/tools/:id', async (req, res) => {
 app.get('/api/spotlight', async (req, res) => {
   try {
     const result = await client.execute("SELECT * FROM spotlight_slots WHERE status = 'sold'");
+    res.json(result.rows);
+  } catch (error) {
+    console.error('Database query failed:', error);
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
+
+// Admin API Routes
+app.get('/api/admin/stats/clicks', async (req, res) => {
+  try {
+    const result = await client.execute("SELECT tool_name, COUNT(*) as click_count FROM clicks GROUP BY tool_name ORDER BY click_count DESC");
+    res.json(result.rows);
+  } catch (error) {
+    console.error('Failed to fetch click stats:', error);
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
+
+app.get('/api/admin/clicks', async (req, res) => {
+  try {
+    const result = await client.execute("SELECT * FROM clicks ORDER BY timestamp DESC LIMIT 100");
+    res.json(result.rows);
+  } catch (error) {
+    console.error('Failed to fetch clicks:', error);
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
+
+app.get('/api/admin/tools', async (req, res) => {
+  try {
+    const result = await client.execute("SELECT * FROM tools ORDER BY id DESC");
     res.json(result.rows);
   } catch (error) {
     console.error('Database query failed:', error);

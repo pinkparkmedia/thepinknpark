@@ -2,6 +2,9 @@ import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
 import Home from './pages/Home';
 import ToolDetail from './pages/ToolDetail';
+import Admin from './pages/Admin';
+import Login from './pages/Login';
+import Booking from './pages/Booking';
 
 export default function App() {
   return (
@@ -36,12 +39,12 @@ export default function App() {
               >
                 Directory
               </Link>
-              <a
-                href="#footer-spotlight"
+              <Link
+                to="/booking"
                 className="hidden sm:inline-flex px-3.5 py-1.5 bg-pink-100 hover:bg-pink-200 dark:bg-pink-950/40 dark:hover:bg-pink-900/60 text-pink-700 dark:text-pink-400 text-xs font-black uppercase tracking-wider rounded-xl transition"
               >
                 Spotlight Services
-              </a>
+              </Link>
             </div>
           </div>
         </header>
@@ -51,6 +54,9 @@ export default function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/tool/:id" element={<ToolDetail />} />
+            <Route path="/admin" element={<Admin />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/booking" element={<Booking />} />
           </Routes>
         </main>
 

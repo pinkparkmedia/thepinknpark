@@ -137,6 +137,23 @@ export default function ToolDetail() {
 
   const impact = getBusinessImpact(tool.category);
 
+  const trackClick = async () => {
+    try {
+      await fetch('/api/track-click', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          tool_id: tool.id,
+          tool_name: tool.name,
+          affiliate_url: tool.affiliate_url || tool.website_url,
+          referral_source: 'tool_detail'
+        })
+      });
+    } catch (error) {
+      console.error('Tracking failed:', error);
+    }
+  };
+
   return (
     <div className="max-w-4xl mx-auto space-y-8 py-6">
       {/* Back button */}
@@ -323,6 +340,7 @@ export default function ToolDetail() {
               href={tool.affiliate_url || tool.website_url}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={trackClick}
               className="w-full sm:w-auto px-8 py-3.5 bg-pink-600 hover:bg-pink-500 text-white font-black text-center rounded-xl shadow-lg shadow-pink-500/20 transition-all hover:scale-[1.02] duration-200"
             >
               Visit Vendor Website ↗

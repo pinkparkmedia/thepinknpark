@@ -66,6 +66,18 @@ export default function Home() {
     return activeCategory === 'All' || slot.category === activeCategory;
   });
 
+  const trackClick = async (data) => {
+    try {
+      await fetch('/api/track-click', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+    } catch (error) {
+      console.error('Tracking failed:', error);
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex justify-center items-center py-20">
@@ -179,6 +191,12 @@ export default function Home() {
                 href={slot.advertiser_url}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackClick({
+                  tool_id: slot.id,
+                  tool_name: slot.advertiser_name,
+                  affiliate_url: slot.advertiser_url,
+                  referral_source: 'spotlight'
+                })}
                 className="group relative bg-gradient-to-br from-pink-50 to-white dark:from-pink-950/20 dark:to-gray-800/80 border-2 border-pink-200 dark:border-pink-900/60 rounded-2xl p-6 shadow-sm hover:shadow-md hover:border-pink-300 dark:hover:border-pink-800 transition-all duration-300 flex flex-col justify-between"
               >
                 {/* Spotlight Badge */}
@@ -458,6 +476,12 @@ export default function Home() {
                       href={tool.affiliate_url || tool.website_url}
                       target="_blank"
                       rel="noopener noreferrer"
+                      onClick={() => trackClick({
+                        tool_id: tool.id,
+                        tool_name: tool.name,
+                        affiliate_url: tool.affiliate_url || tool.website_url,
+                        referral_source: 'home_grid'
+                      })}
                       className="w-full text-center px-3 py-2 bg-pink-600 hover:bg-pink-700 text-white text-sm font-bold rounded-xl shadow-sm shadow-pink-500/10 transition"
                     >
                       Visit ↗
