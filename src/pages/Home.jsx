@@ -71,7 +71,12 @@ export default function Home() {
       await fetch('/api/track-click', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
+        body: JSON.stringify({
+          tool_id: data.tool_id,
+          tool_name: data.tool_name,
+          affiliate_url: data.affiliate_url,
+          referrer: data.referral_source
+        })
       });
     } catch (error) {
       console.error('Tracking failed:', error);

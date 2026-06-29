@@ -4,7 +4,7 @@ import Home from './pages/Home';
 import ToolDetail from './pages/ToolDetail';
 import Admin from './pages/Admin';
 import Login from './pages/Login';
-import Booking from './pages/Booking';
+import Spotlight from './pages/Spotlight';
 
 export default function App() {
   return (
@@ -40,7 +40,7 @@ export default function App() {
                 Directory
               </Link>
               <Link
-                to="/booking"
+                to="/spotlight"
                 className="hidden sm:inline-flex px-3.5 py-1.5 bg-pink-100 hover:bg-pink-200 dark:bg-pink-950/40 dark:hover:bg-pink-900/60 text-pink-700 dark:text-pink-400 text-xs font-black uppercase tracking-wider rounded-xl transition"
               >
                 Spotlight Services
@@ -56,7 +56,7 @@ export default function App() {
             <Route path="/tool/:id" element={<ToolDetail />} />
             <Route path="/admin" element={<Admin />} />
             <Route path="/login" element={<Login />} />
-            <Route path="/booking" element={<Booking />} />
+            <Route path="/spotlight" element={<Spotlight />} />
           </Routes>
         </main>
 

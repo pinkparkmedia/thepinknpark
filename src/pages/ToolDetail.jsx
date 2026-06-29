@@ -146,7 +146,7 @@ export default function ToolDetail() {
           tool_id: tool.id,
           tool_name: tool.name,
           affiliate_url: tool.affiliate_url || tool.website_url,
-          referral_source: 'tool_detail'
+          referrer: 'tool_detail'
         })
       });
     } catch (error) {

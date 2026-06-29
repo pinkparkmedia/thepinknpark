@@ -33,11 +33,12 @@ app.get('/api/tools', async (req, res) => {
 });
 
 app.post('/api/track-click', async (req, res) => {
-  const { tool_id, tool_name, affiliate_url, referral_source } = req.body;
+  const { tool_id, tool_name, affiliate_url, referrer } = req.body;
+  const user_agent = req.headers['user-agent'];
   try {
     await client.execute({
-      sql: "INSERT INTO clicks (tool_id, tool_name, affiliate_url, referral_source) VALUES (?, ?, ?, ?)",
-      args: [tool_id, tool_name, affiliate_url, referral_source || 'web']
+      sql: "INSERT INTO click_logs (tool_id, tool_name, affiliate_url, referrer, user_agent) VALUES (?, ?, ?, ?, ?)",
+      args: [tool_id, tool_name, affiliate_url, referrer || 'unknown', user_agent]
     });
     res.json({ success: true });
   } catch (error) {
@@ -76,23 +77,54 @@ app.get('/api/spotlight', async (req, res) => {
   }
 });
 
-// Admin API Routes
-app.get('/api/admin/stats/clicks', async (req, res) => {
+app.post('/api/spotlight/request', async (req, res) => {
+  const { company_name, contact_email, package_selection, message, website_url } = req.body;
   try {
-    const result = await client.execute("SELECT tool_name, COUNT(*) as click_count FROM clicks GROUP BY tool_name ORDER BY click_count DESC");
-    res.json(result.rows);
+    await client.execute({
+      sql: "INSERT INTO spotlight_requests (company_name, contact_email, package_selection, message, website_url) VALUES (?, ?, ?, ?, ?)",
+      args: [company_name, contact_email, package_selection, message, website_url]
+    });
+    res.json({ success: true });
   } catch (error) {
-    console.error('Failed to fetch click stats:', error);
+    console.error('Failed to save spotlight request:', error);
     res.status(500).json({ error: 'Internal Server Error' });
   }
 });
 
-app.get('/api/admin/clicks', async (req, res) => {
+// Admin API Routes
+app.post('/api/admin/login', (req, res) => {
+  const { password } = req.body;
+  const adminPassword = process.env.ADMIN_PASSWORD || 'PinkPark2026!';
+  if (password === adminPassword) {
+    res.json({ success: true });
+  } else {
+    res.status(401).json({ error: 'Invalid password' });
+  }
+});
+
+app.get('/api/admin/stats', async (req, res) => {
   try {
-    const result = await client.execute("SELECT * FROM clicks ORDER BY timestamp DESC LIMIT 100");
-    res.json(result.rows);
+    const totalClicks = await client.execute("SELECT COUNT(*) as count FROM click_logs");
+    const clicksByTool = await client.execute("SELECT tool_name, COUNT(*) as count FROM click_logs GROUP BY tool_name ORDER BY count DESC LIMIT 10");
+    const clicksByCategory = await client.execute("SELECT t.category, COUNT(c.id) as count FROM click_logs c JOIN tools t ON c.tool_id = t.id GROUP BY t.category ORDER BY count DESC");
+    
+    const clicksToday = await client.execute("SELECT COUNT(*) as count FROM click_logs WHERE created_at >= date('now')");
+    const clicksThisWeek = await client.execute("SELECT COUNT(*) as count FROM click_logs WHERE created_at >= date('now', '-7 days')");
+    const clicksThisMonth = await client.execute("SELECT COUNT(*) as count FROM click_logs WHERE created_at >= date('now', 'start of month')");
+
+    const toolsByCategory = await client.execute("SELECT category, COUNT(*) as count FROM tools GROUP BY category");
+
+    res.json({
+      total: totalClicks.rows[0].count,
+      byTool: clicksByTool.rows,
+      byCategory: clicksByCategory.rows,
+      today: clicksToday.rows[0].count,
+      thisWeek: clicksThisWeek.rows[0].count,
+      thisMonth: clicksThisMonth.rows[0].count,
+      toolsByCategory: toolsByCategory.rows
+    });
   } catch (error) {
-    console.error('Failed to fetch clicks:', error);
+    console.error('Failed to fetch admin stats:', error);
     res.status(500).json({ error: 'Internal Server Error' });
   }
 });
@@ -103,6 +135,59 @@ app.get('/api/admin/tools', async (req, res) => {
     res.json(result.rows);
   } catch (error) {
     console.error('Database query failed:', error);
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
+
+app.post('/api/admin/tools', async (req, res) => {
+  const { name, company, category, description, features, pricing, website_url, affiliate_url, logo_url, status } = req.body;
+  try {
+    await client.execute({
+      sql: "INSERT INTO tools (name, company, category, description, features, pricing, website_url, affiliate_url, logo_url, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      args: [name, company, category, description, JSON.stringify(features || []), pricing, website_url, affiliate_url, logo_url, status || 'active']
+    });
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Failed to add tool:', error);
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
+
+app.put('/api/admin/tools/:id', async (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  const { name, company, category, description, features, pricing, website_url, affiliate_url, logo_url, status } = req.body;
+  try {
+    await client.execute({
+      sql: "UPDATE tools SET name = ?, company = ?, category = ?, description = ?, features = ?, pricing = ?, website_url = ?, affiliate_url = ?, logo_url = ?, status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+      args: [name, company, category, description, typeof features === 'string' ? features : JSON.stringify(features || []), pricing, website_url, affiliate_url, logo_url, status, id]
+    });
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Failed to update tool:', error);
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
+
+app.delete('/api/admin/tools/:id', async (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  try {
+    await client.execute({
+      sql: "DELETE FROM tools WHERE id = ?",
+      args: [id]
+    });
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Failed to delete tool:', error);
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
+
+app.get('/api/admin/spotlight', async (req, res) => {
+  try {
+    const result = await client.execute("SELECT * FROM spotlight_requests ORDER BY created_at DESC");
+    res.json(result.rows);
+  } catch (error) {
+    console.error('Failed to fetch spotlight requests:', error);
     res.status(500).json({ error: 'Internal Server Error' });
   }
 });

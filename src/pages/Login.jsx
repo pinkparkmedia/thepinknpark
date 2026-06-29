@@ -6,14 +6,22 @@ export default function Login() {
   const [error, setError] = useState('');
   const navigate = useNavigate();
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-    // Simple hardcoded password for Phase 3 MVP
-    if (password === 'PinkPark2026!') {
-      localStorage.setItem('isAdmin', 'true');
-      navigate('/admin');
-    } else {
-      setError('Invalid password');
+    try {
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password })
+      });
+      if (res.ok) {
+        localStorage.setItem('isAdmin', 'true');
+        navigate('/admin');
+      } else {
+        setError('Invalid password');
+      }
+    } catch (err) {
+      setError('Login failed');
     }
   };
 
