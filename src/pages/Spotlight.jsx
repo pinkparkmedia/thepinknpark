@@ -20,7 +20,7 @@ const PACKAGES = [
     name: 'Sponsored Comparison',
     price: '$800/mo',
     description: 'A dedicated comparison article or section highlighting your tool vs competitors.',
-    features: ['Direct competitor comparison', 'In-depth feature analysis', 'Social media distribution', 'Permanent "Verified Choice" award']
+    features: ['Direct competitor comparison', 'In-depth feature analysis', 'Social media distribution', 'Permanent "Vault Choice" award']
   },
   {
     id: 'premium-spotlight',

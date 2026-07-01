@@ -130,8 +130,8 @@ export default function Admin() {
               <div className="text-3xl font-black text-blue-500">{stats.thisWeek}</div>
             </div>
             <div className="bg-white dark:bg-gray-800 p-6 rounded-2xl border border-gray-100 dark:border-gray-700">
-              <span className="text-xs font-bold text-gray-400 uppercase">Total Tools</span>
-              <div className="text-3xl font-black text-gray-800 dark:text-white">{tools.length}</div>
+              <span className="text-xs font-bold text-gray-400 uppercase">This Month</span>
+              <div className="text-3xl font-black text-purple-500">{stats.thisMonth}</div>
             </div>
           </div>
 
@@ -151,12 +151,28 @@ export default function Admin() {
 
             {/* Tools By Category */}
             <div className="bg-white dark:bg-gray-800 p-6 rounded-2xl border border-gray-100 dark:border-gray-700">
-              <h2 className="text-xl font-bold mb-4">Tools Inventory</h2>
+              <div className="flex justify-between items-center mb-4">
+                <h2 className="text-xl font-bold">Tools Inventory</h2>
+                <span className="text-xs font-bold text-gray-400">{tools.length} Total</span>
+              </div>
               <div className="space-y-3">
                 {stats.toolsByCategory.map((item, i) => (
                   <div key={i} className="flex justify-between items-center text-sm">
                     <span className="font-medium">{item.category}</span>
                     <span className="bg-gray-100 dark:bg-gray-700 px-2 py-0.5 rounded-full font-bold">{item.count} tools</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Recent Additions */}
+            <div className="bg-white dark:bg-gray-800 p-6 rounded-2xl border border-gray-100 dark:border-gray-700 md:col-span-2">
+              <h2 className="text-xl font-bold mb-4">Recent Additions</h2>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {tools.slice(0, 6).map((tool) => (
+                  <div key={tool.id} className="p-3 bg-gray-50 dark:bg-gray-900 rounded-xl flex justify-between items-center">
+                    <span className="font-bold text-sm truncate">{tool.name}</span>
+                    <span className="text-[10px] text-gray-400">{new Date(tool.created_at).toLocaleDateString()}</span>
                   </div>
                 ))}
               </div>

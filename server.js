@@ -1,5 +1,6 @@
 import express from 'express';
 import path from 'path';
+import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { createClient } from '@libsql/client';
 import dotenv from 'dotenv';
@@ -188,6 +189,63 @@ app.get('/api/admin/spotlight', async (req, res) => {
     res.json(result.rows);
   } catch (error) {
     console.error('Failed to fetch spotlight requests:', error);
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
+
+// Blog API Routes
+app.get('/api/blog', (req, res) => {
+  const contentDir = '/home/team/shared/content/marketing';
+  try {
+    if (!fs.existsSync(contentDir)) {
+      return res.json([]);
+    }
+    const files = fs.readdirSync(contentDir);
+    const articles = files
+      .filter(file => file.endsWith('.md'))
+      .map(file => {
+        const filePath = path.join(contentDir, file);
+        const content = fs.readFileSync(filePath, 'utf8');
+        const lines = content.split('\n');
+        const title = lines[0].replace(/^#\s+/, '').trim();
+        const slug = file.replace('.md', '');
+        // Extract first paragraph for summary
+        const summaryLine = lines.find(line => line.trim() && !line.startsWith('#') && !line.startsWith('!'));
+        const summary = summaryLine ? summaryLine.slice(0, 150) + '...' : '';
+        
+        return {
+          slug,
+          title,
+          summary,
+          date: fs.statSync(filePath).mtime
+        };
+      })
+      .sort((a, b) => b.date - a.date);
+    res.json(articles);
+  } catch (error) {
+    console.error('Failed to fetch blog posts:', error);
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
+
+app.get('/api/blog/:slug', (req, res) => {
+  const { slug } = req.params;
+  const filePath = path.join('/home/team/shared/content/marketing', `${slug}.md`);
+  try {
+    if (!fs.existsSync(filePath)) {
+      return res.status(404).json({ error: 'Post not found' });
+    }
+    const content = fs.readFileSync(filePath, 'utf8');
+    const lines = content.split('\n');
+    const title = lines[0].replace(/^#\s+/, '').trim();
+    
+    res.json({
+      title,
+      content,
+      date: fs.statSync(filePath).mtime
+    });
+  } catch (error) {
+    console.error('Failed to fetch blog post:', error);
     res.status(500).json({ error: 'Internal Server Error' });
   }
 });

@@ -30,7 +30,7 @@ export default function ToolDetail() {
 
   useEffect(() => {
     if (tool) {
-      document.title = tool.seo_title || `${tool.name} - Verified AI Index`;
+      document.title = tool.seo_title || `${tool.name} - The AI Vault`;
     }
   }, [tool]);
 
@@ -56,7 +56,7 @@ export default function ToolDetail() {
           to="/"
           className="inline-flex items-center gap-2 px-6 py-3 bg-gray-900 text-white rounded-xl font-bold hover:bg-gray-800 transition shadow-sm"
         >
-          ← Back to Verified Directory
+          ← Back to The AI Vault
         </Link>
       </div>
     );
@@ -162,7 +162,7 @@ export default function ToolDetail() {
           to="/"
           className="inline-flex items-center gap-2 text-sm font-bold text-gray-500 hover:text-pink-600 dark:text-gray-400 dark:hover:text-pink-400 transition"
         >
-          ← Back to Verified Directory
+          ← Back to The AI Vault
         </Link>
       </div>
 
@@ -230,7 +230,7 @@ export default function ToolDetail() {
           {/* Key Features Bullet List */}
           {parsedFeatures.length > 0 && (
             <div className="space-y-4 pt-4">
-              <h3 className="text-lg font-extrabold text-gray-900 dark:text-white">Verified Key Features</h3>
+              <h3 className="text-lg font-extrabold text-gray-900 dark:text-white">Battle-Tested Features</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                 {parsedFeatures.map((feature, idx) => (
                   <div

@@ -5,6 +5,8 @@ import ToolDetail from './pages/ToolDetail';
 import Admin from './pages/Admin';
 import Login from './pages/Login';
 import Spotlight from './pages/Spotlight';
+import Blog from './pages/Blog';
+import BlogPost from './pages/BlogPost';
 
 export default function App() {
   return (
@@ -26,7 +28,7 @@ export default function App() {
                   The <span className="text-pink-600 dark:text-pink-500">Pinknpark</span>
                 </span>
                 <span className="text-[10px] font-black uppercase tracking-widest text-pink-500 -mt-1">
-                  Verified AI Index
+                  The AI Vault
                 </span>
               </div>
             </Link>
@@ -38,6 +40,12 @@ export default function App() {
                 className="text-sm font-bold text-gray-600 hover:text-pink-600 dark:text-gray-300 dark:hover:text-pink-400 transition"
               >
                 Directory
+              </Link>
+              <Link
+                to="/blog"
+                className="text-sm font-bold text-gray-600 hover:text-pink-600 dark:text-gray-300 dark:hover:text-pink-400 transition"
+              >
+                Blog
               </Link>
               <Link
                 to="/spotlight"
@@ -57,6 +65,8 @@ export default function App() {
             <Route path="/admin" element={<Admin />} />
             <Route path="/login" element={<Login />} />
             <Route path="/spotlight" element={<Spotlight />} />
+            <Route path="/blog" element={<Blog />} />
+            <Route path="/blog/:slug" element={<BlogPost />} />
           </Routes>
         </main>
 
@@ -79,7 +89,7 @@ export default function App() {
                   </span>
                 </div>
                 <p className="text-xs leading-relaxed text-gray-400 font-medium">
-                  We operate a verified directory, side-stepping the broad DSP waste to connect B2B deciders with top-tier AI. No fluff, no noise — just actionable business value.
+                  Discover the battle-tested AI tools powering the next wave of businesses.
                 </p>
               </div>
 
